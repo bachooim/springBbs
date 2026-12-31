@@ -7,6 +7,7 @@ import com.example.demo.service.ArticleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -66,6 +67,31 @@ public class ArticleController {
             return "article-add";
         }
         articleService.create(userDetails.getId(),articleForm);
+        return "redirect:/article/list";
+    }
+
+    @GetMapping("/edit")
+    public String getArticleEdit(@RequestParam("id") Long id,@ModelAttribute("article") ArticleForm articleForm, Model model) {
+        ArticleDto articleDto = articleService.findById(id);
+        articleForm.setId(articleDto.getId());
+        articleForm.setTitle(articleDto.getTitle());
+        articleForm.setDescription(articleDto.getDescription());
+        return "article-edit";
+    }
+
+    @PostMapping("/edit")
+    public String postArticleEdit(@Valid @ModelAttribute("article") ArticleForm articleForm,
+                                  BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            return "article-edit";
+        }
+        articleService.update(articleForm);
+        return "redirect:/article/content?id=" + articleForm.getId();
+    }
+
+    @GetMapping("/delete")
+    public String getArticleDelete(@RequestParam("id") Long id) {
+        articleService.delete(id);
         return "redirect:/article/list";
     }
 }

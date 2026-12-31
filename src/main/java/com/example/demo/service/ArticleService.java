@@ -7,6 +7,7 @@ import com.example.demo.model.Member;
 import com.example.demo.repository.ArticleRepository;
 import com.example.demo.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -20,7 +21,7 @@ public class ArticleService {
     private final MemberRepository memberRepository;
     private final ArticleRepository articleRepository;
 
-    private ArticleDto mapToAarticleDto(Article article) {
+    private ArticleDto mapToArticleDto(Article article) {
         return ArticleDto.builder()
                 .id(article.getId())
                 .title(article.getTitle())
@@ -33,15 +34,15 @@ public class ArticleService {
     }
 
     public List<ArticleDto> findAll() {
-        return articleRepository.findAll().stream().map(this::mapToAarticleDto).toList();
+        return articleRepository.findAll().stream().map(this::mapToArticleDto).toList();
     }
 
     public Page<ArticleDto> findAll(Pageable pageable) {
-        return articleRepository.findAll(pageable).map(this::mapToAarticleDto);
+        return articleRepository.findAll(pageable).map(this::mapToArticleDto);
     }
 
     public ArticleDto findById(Long id) {
-        return articleRepository.findById(id).map(this::mapToAarticleDto).orElseThrow();
+        return articleRepository.findById(id).map(this::mapToArticleDto).orElseThrow();
     }
 
     public ArticleDto create(Long memberId, ArticleForm articleForm) {
@@ -51,6 +52,19 @@ public class ArticleService {
                 .description(articleForm.getDescription())
                 .member(member).build();
         articleRepository.save(article);
-        return mapToAarticleDto(article);
+        return mapToArticleDto(article);
+    }
+
+    public ArticleDto update(ArticleForm articleForm) {
+        Article article = articleRepository.findById(articleForm.getId()).orElseThrow();
+        article.setTitle(articleForm.getTitle());
+        article.setDescription(articleForm.getDescription());
+        articleRepository.save(article);
+        return mapToArticleDto(article);
+    }
+
+    public void delete(Long id) {
+        Article article = articleRepository.findById(id).orElseThrow();
+        articleRepository.delete(article);
     }
 }

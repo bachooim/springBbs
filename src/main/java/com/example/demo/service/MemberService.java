@@ -6,8 +6,11 @@ import com.example.demo.model.Member;
 import com.example.demo.repository.ArticleRepository;
 import com.example.demo.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -52,5 +55,25 @@ public class MemberService {
         Member member = memberRepository.findById(id).orElseThrow();
         member.setPassword(passwordEncoder.encode(password));
         memberRepository.save(member);
+    }
+
+    public Page<MemberDto> findAll(Pageable pageable) {
+        return memberRepository.findAll(pageable).map(this::mapToMemberDto);
+    }
+
+    public MemberDto patch(MemberForm memberForm) {
+        Member member = memberRepository.findById(memberForm.getId()).orElseThrow();
+        if (memberForm.getName() != null) member.setName(memberForm.getName());
+        if (memberForm.getPassword() != null) member.setPassword(memberForm.getPassword());
+        if (memberForm.getEmail() != null) member.setEmail(memberForm.getEmail());
+        memberRepository.save(member);
+        return mapToMemberDto(member);
+    }
+
+    @Transactional
+    public void deleteById(Long id) {
+        Member member = memberRepository.findById(id).orElseThrow();
+        articleRepository.deleteAllByMember(member);
+        memberRepository.delete(member);
     }
 }
