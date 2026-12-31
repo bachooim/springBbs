@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ko"
       xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="https://www.thymeleaf.org">
-<!--      th:replace="~{base-layout::layout(~{::section})}">-->
+      xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{base-layout::layout(~{::section})}">
 <body>
 <section class="container">
     <h1>회원가입</h1>
-    <form action="member-list.html" th:object="${member}" th:action="@{/signup}" method="post">
+    <form th:object="${member}" th:object="${member}" th:action="@{/signup}" method="post">
         <div class="mb-3">
             <label class="form-label">이름</label>
             <input type="text" class="form-control" th:field="*{name}">

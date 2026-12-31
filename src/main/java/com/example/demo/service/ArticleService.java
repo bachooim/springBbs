@@ -1,11 +1,18 @@
 package com.example.demo.service;
 
 import com.example.demo.dto.ArticleDto;
+import com.example.demo.dto.ArticleForm;
 import com.example.demo.model.Article;
+import com.example.demo.model.Member;
 import com.example.demo.repository.ArticleRepository;
 import com.example.demo.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -23,5 +30,27 @@ public class ArticleService {
                 .memberId(article.getMember().getId())
                 .name(article.getMember().getName())
                 .email(article.getMember().getEmail()).build();
+    }
+
+    public List<ArticleDto> findAll() {
+        return articleRepository.findAll().stream().map(this::mapToAarticleDto).toList();
+    }
+
+    public Page<ArticleDto> findAll(Pageable pageable) {
+        return articleRepository.findAll(pageable).map(this::mapToAarticleDto);
+    }
+
+    public ArticleDto findById(Long id) {
+        return articleRepository.findById(id).map(this::mapToAarticleDto).orElseThrow();
+    }
+
+    public ArticleDto create(Long memberId, ArticleForm articleForm) {
+        Member member = memberRepository.findById(memberId).orElseThrow();
+        Article article = Article.builder()
+                .title(articleForm.getTitle())
+                .description(articleForm.getDescription())
+                .member(member).build();
+        articleRepository.save(article);
+        return mapToAarticleDto(article);
     }
 }

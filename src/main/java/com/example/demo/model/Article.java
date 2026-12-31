@@ -28,6 +28,6 @@ public class Article {
     @LastModifiedDate
     private Date updated;
     @ManyToOne
-    @JoinColumn(name = "memeber_id")
+    @JoinColumn(name = "member_id")
     private Member member;
 }
